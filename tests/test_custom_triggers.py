@@ -297,7 +297,7 @@ def server(monkeypatch):
     import api.whisper_api as wa
     sent = []
 
-    def fake(system, user, fallback, temperature=0.2):
+    def fake(system, user, fallback, temperature=0.2, **kw):
         sent.append({"system": system, "user": user, "temperature": temperature})
         return "RESULT", True
     monkeypatch.setattr(wa, "_call_edit_llm", fake)
@@ -327,7 +327,7 @@ def test_server_only_the_phrase_said_pastes_nothing(server):
 
 def test_server_gives_the_dictation_back_without_the_phrase_when_the_ai_fails(server, monkeypatch):
     wa, _sent = server
-    monkeypatch.setattr(wa, "_call_edit_llm", lambda s, u, fallback, temperature=0.2: (fallback, False))
+    monkeypatch.setattr(wa, "_call_edit_llm", lambda s, u, fallback, temperature=0.2, **kw: (fallback, False))
     assert wa.process_transcribed_text("The login is broken. Ticket this.") == "The login is broken."
 
 
@@ -341,7 +341,7 @@ def test_server_built_in_phrase_said_first_decides(server, monkeypatch):
 
 def test_server_tidies_what_the_model_wraps_around_the_answer(server, monkeypatch):
     wa, _sent = server
-    monkeypatch.setattr(wa, "_call_edit_llm", lambda s, u, fallback, temperature=0.2: (
+    monkeypatch.setattr(wa, "_call_edit_llm", lambda s, u, fallback, temperature=0.2, **kw: (
         "<think>hmm</think>Here is the cleaned text: Title: Login broken", True))
     assert wa.process_transcribed_text("Login broken. Ticket this.") == "Title: Login broken"
 

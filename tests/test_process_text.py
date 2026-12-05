@@ -14,7 +14,7 @@ def server(monkeypatch):
     import api.whisper_api as wa
     sent, logged = [], []
 
-    def fake(system, user, fallback, temperature=0.2):
+    def fake(system, user, fallback, temperature=0.2, **kw):
         sent.append({"system": system, "user": user, "fallback": fallback})
         return "RESULT", True
     monkeypatch.setattr(wa, "_call_edit_llm", fake)
@@ -84,7 +84,7 @@ def test_a_spoken_catchphrase_or_a_chosen_skill_runs_instead_of_cleanup(server, 
 def test_the_text_comes_back_as_sent_when_the_ai_fails(server, monkeypatch):
     wa, _sent, _logged, client = server
     monkeypatch.setattr(wa, "_call_edit_llm",
-                        lambda s, u, fallback, temperature=0.2: (fallback, False))
+                        lambda s, u, fallback, temperature=0.2, **kw: (fallback, False))
     r = client.post(URL, json={"text": "keep every word", "cleanup": "on"})
     assert r.json() == {"text": "keep every word", "changed": False}
 

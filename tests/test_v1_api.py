@@ -452,7 +452,7 @@ def llm(monkeypatch):
     """Fake edit backend: records what it was sent, answers 'CLEANED'."""
     calls = []
 
-    def fake(system_prompt, user_prompt, fallback):
+    def fake(system_prompt, user_prompt, fallback, **kw):
         calls.append((system_prompt, user_prompt))
         return "CLEANED", True
     monkeypatch.setattr(wa, "_call_edit_llm", fake)
@@ -495,7 +495,7 @@ def test_cleanup_style_override_and_validation(llm):
 
 
 def test_cleanup_failure_returns_dictation(monkeypatch):
-    monkeypatch.setattr(wa, "_call_edit_llm", lambda s, u, fallback: (fallback, False))
+    monkeypatch.setattr(wa, "_call_edit_llm", lambda s, u, fallback, **kw: (fallback, False))
     monkeypatch.setattr(wa, "process_transcribed_text", lambda t: t)
     assert _post({"processing": "clean"}).json()["text"] == "hello lesley"
 
@@ -525,7 +525,7 @@ def test_trigger_phrases_win_over_legacy_lists(monkeypatch):
 
 def test_custom_phrases_route_on_the_server(monkeypatch):
     sent = []
-    monkeypatch.setattr(wa, "_call_edit_llm", lambda s, u, fallback: (sent.append(u) or "EDITED", True))
+    monkeypatch.setattr(wa, "_call_edit_llm", lambda s, u, fallback, **kw: (sent.append(u) or "EDITED", True))
     monkeypatch.setitem(wa.CONFIG, "name_corrections", {})
     monkeypatch.setitem(wa.CONFIG, "custom_triggers", [])
     monkeypatch.setitem(wa.CONFIG, "trigger_phrases", [
@@ -758,7 +758,7 @@ def custom(monkeypatch):
     Returns (sent, logged): the LLM requests and the fastpath log lines."""
     sent, logged = [], []
 
-    def fake(system, user, fallback, temperature=0.2):
+    def fake(system, user, fallback, temperature=0.2, **kw):
         sent.append({"system": system, "user": user, "temperature": temperature})
         return "RESULT", True
     monkeypatch.setattr(wa, "_call_edit_llm", fake)
@@ -915,7 +915,7 @@ def test_edit_selection_sends_highlight_and_spoken_instruction(monkeypatch):
 
 
 def test_edit_selection_gives_the_highlight_back_when_the_editor_fails(monkeypatch):
-    monkeypatch.setattr(wa, "_call_edit_llm", lambda s, u, fallback: (fallback, False))
+    monkeypatch.setattr(wa, "_call_edit_llm", lambda s, u, fallback, **kw: (fallback, False))
     r = _post({"selection": "keep me"}, path=SEL)
     assert r.json()["text"] == "keep me" and r.json()["edited"] is False
 
@@ -925,3 +925,75 @@ def test_edit_selection_needs_a_selection_and_audio():
     assert _post({"selection": "x"}, path=SEL, with_file=False).status_code == 400
     r = _post({"selection": "x" * (wa.SELECTION_MAX_CHARS + 1)}, path=SEL)
     assert r.status_code == 413
+
+
+# Cleanup sends worked examples as chat turns and runs at temperature 0.
+
+def test_cleanup_sends_examples_and_temperature_zero(monkeypatch):
+    seen = {}
+
+    def fake(system, user, fallback, temperature=0.2, examples=None):
+        seen.update(temperature=temperature, examples=examples, user=user)
+        return "Cleaned.", True
+    monkeypatch.setattr(wa, "_call_edit_llm", fake)
+    out, ok = wa._clean_dictation("um cleaned", dict(wa.cleanup.DEFAULTS))
+    assert (out, ok) == ("Cleaned.", True)
+    assert seen["temperature"] == 0
+    assert seen["examples"] == wa.cleanup.example_messages({})
+    wa._clean_dictation("um cleaned", dict(wa.cleanup.DEFAULTS, shorten="strong"))
+    assert seen["examples"] == []
+
+
+def test_openai_edit_request_puts_examples_before_the_real_message(monkeypatch):
+    sent = {}
+
+    class R:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"choices": [{"message": {"content": "ok"}}]}
+
+    def fake_post(url, json=None, headers=None, timeout=None, **_):
+        sent.update(json)
+        return R()
+    monkeypatch.setattr(wa, "USE_OPENAI_EDIT", True)
+    monkeypatch.setattr(wa.requests, "post", fake_post)
+    ex = [{"role": "user", "content": "a"}, {"role": "assistant", "content": "b"}]
+    assert wa._call_edit_llm("SYS", "REAL", "fb", temperature=0.0, examples=ex) == ("ok", True)
+    assert [m["content"] for m in sent["messages"]] == ["SYS", "a", "b", "REAL"]
+    assert sent["temperature"] == 0.0
+    wa._call_edit_llm("SYS", "REAL", "fb")
+    assert [m["content"] for m in sent["messages"]] == ["SYS", "REAL"]
+
+
+def test_ollama_edit_uses_chat_only_when_there_are_examples(monkeypatch):
+    calls = []
+
+    class R:
+        status_code = 200
+        text = ""
+
+        def __init__(self, body):
+            self.body = body
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return self.body
+
+    def fake_post(url, json=None, timeout=None, **_):
+        calls.append((url, json))
+        return R({"message": {"content": "from chat"}} if url.endswith("/api/chat") else {"response": "from generate"})
+    monkeypatch.setattr(wa, "USE_OPENAI_EDIT", False)
+    monkeypatch.setattr(wa, "OLLAMA_EDIT_API_URL", "http://o/api/generate")
+    monkeypatch.setattr(wa.requests, "post", fake_post)
+    ex = [{"role": "user", "content": "a"}, {"role": "assistant", "content": "b"}]
+    assert wa._call_edit_llm("SYS", "REAL", "fb", temperature=0.0, examples=ex) == ("from chat", True)
+    url, body = calls[-1]
+    assert url == "http://o/api/chat" and body["think"] is False
+    assert [m["content"] for m in body["messages"]] == ["SYS", "a", "b", "REAL"]
+    assert body["options"]["temperature"] == 0.0
+    assert wa._call_edit_llm("SYS", "REAL", "fb") == ("from generate", True)
+    assert calls[-1][0] == "http://o/api/generate" and calls[-1][1]["prompt"] == "REAL"

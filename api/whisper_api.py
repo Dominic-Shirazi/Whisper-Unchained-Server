@@ -998,22 +998,34 @@ def _ollama_generate(url: str, payload: dict, timeout) -> requests.Response:
     return r
 
 
+def _ollama_chat(url: str, payload: dict, timeout) -> requests.Response:
+    """POST to Ollama's /api/chat (same host as /api/generate) with thinking
+    off. Used when a request carries example turns, which /api/generate
+    cannot take."""
+    url = re.sub(r"/api/generate/?$", "/api/chat", url)
+    r = requests.post(url, json=dict(payload, think=False), timeout=timeout)
+    if r.status_code == 400 and "think" in r.text.lower():
+        r = requests.post(url, json=payload, timeout=timeout)
+    return r
+
+
 def _call_edit_llm(system_prompt: str, user_prompt: str, fallback: str,
-                   temperature: float = 0.2) -> tuple:
+                   temperature: float = 0.2, examples: list = None) -> tuple:
     """Send one request to the configured edit backend (OpenAI-compatible or
     Ollama). Returns (text, ok). On any error returns (fallback, False) and logs
     it, so callers never paste an error or an empty string.
 
-    temperature: 0.2 for editing and cleanup; a custom trigger may ask for more
-    (mean mode) or less."""
+    temperature: 0.2 for editing, 0 for cleanup; a custom trigger may ask for
+    more (mean mode) or less.
+    examples: user/assistant messages to put between the system prompt and the
+    real message (cleanup.example_messages)."""
+    examples = list(examples or [])
     try:
         if USE_OPENAI_EDIT:
             payload = {
                 "model": EDIT_LLM_MODEL,
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt},
-                ],
+                "messages": [{"role": "system", "content": system_prompt}] + examples
+                + [{"role": "user", "content": user_prompt}],
                 "temperature": temperature,
                 "stream": False,
             }
@@ -1025,6 +1037,21 @@ def _call_edit_llm(system_prompt: str, user_prompt: str, fallback: str,
             msg = response.json()["choices"][0]["message"]
             # strip_think is a safety net in case thinking leaks into content.
             out = strip_think(msg.get("content") or "").strip()
+        elif examples:
+            response = _ollama_chat(
+                OLLAMA_EDIT_API_URL,
+                {
+                    "model": OLLAMA_MODEL,
+                    "messages": [{"role": "system", "content": system_prompt}] + examples
+                    + [{"role": "user", "content": user_prompt}],
+                    "stream": False,
+                    "options": {"temperature": temperature},
+                    "keep_alive": OLLAMA_EDIT_KEEP_ALIVE,
+                },
+                timeout=60,
+            )
+            response.raise_for_status()
+            out = strip_think((response.json().get("message") or {}).get("content") or "").strip()
         else:
             response = _ollama_generate(
                 OLLAMA_EDIT_API_URL,
@@ -1102,7 +1129,9 @@ def _clean_dictation(text: str, style: dict) -> tuple:
     vocabulary = list(CONFIG.get("vocabulary", [])) + \
         shortcuts.spelling_hints(CONFIG.get("name_corrections", {}))
     system_prompt = cleanup.build_system_prompt(style, vocabulary=list(dict.fromkeys(vocabulary)))
-    out, ok = _call_edit_llm(system_prompt, cleanup.user_message(text), fallback=text)
+    out, ok = _call_edit_llm(system_prompt, cleanup.user_message(text), fallback=text,
+                             temperature=cleanup.TEMPERATURE,
+                             examples=cleanup.example_messages(style))
     if not ok:
         _fastlog("CLEAN failed; returned the dictation uncleaned")
         return text, False

@@ -41,6 +41,21 @@
   "keep_while_shortening": "The shortening rule above overrides the rule to use the speaker's own words, as far as it allows rewording.",
   "final": "Reply with the cleaned text only: no tags, no quotation marks around it, no labels and no notes.",
   "user_template": "<dictation>\n{text}\n</dictation>",
+  "_examples_comment": "Worked examples, sent as earlier user/assistant turns before the real dictation (each input wrapped in user_template). Only with the default style: punctuation standard, rewrite keep, shorten off. They show small models what to do; written inside the system prompt they get copied. Rules: contracts/02-cleanup.md section 2.",
+  "examples": [
+    ["um so the the meeting went well and uh i think we're gonna need to follow up next week",
+     "So the meeting went well and I think we're gonna need to follow up next week."],
+    ["things to bring colon new line bullet point sunscreen new line bullet point water",
+     "Things to bring:\n- Sunscreen\n- Water"],
+    ["how many days are in a week",
+     "How many days are in a week?"],
+    ["write an email to um my manager saying i need to push the deadline",
+     "Write an email to my manager saying I need to push the deadline."],
+    ["the flight is at seven am no actually six thirty am on friday and it costs two hundred forty dollars",
+     "The flight is at 6:30 AM on Friday and it costs $240."],
+    ["if that works for you just reply yes",
+     "If that works for you, just reply yes."]
+  ],
   "defaults": {
     "punctuation": "standard",
     "rewrite": "keep",

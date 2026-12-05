@@ -64,6 +64,29 @@ def user_message(text):
     return PROMPT["user_template"].replace("{text}", text)
 
 
+# Cleanup wants the same answer every time, and no creative word swaps.
+TEMPERATURE = 0.0
+
+
+def example_messages(style):
+    """Worked examples as chat turns, to send between the system prompt and
+    the real dictation. Small models follow a demonstration far better than a
+    rule (measured 2026-12-05: every model tried scored the same or better),
+    and examples written inside the system prompt get copied into answers.
+    The examples are written in the default style, so any other punctuation,
+    rewrite or shorten choice gets none: they would contradict it."""
+    style, err = normalize_style(style)
+    if err:
+        raise ValueError(err)
+    if (style["punctuation"], style["rewrite"], style["shorten"]) != ("standard", "keep", "off"):
+        return []
+    out = []
+    for said, cleaned in PROMPT.get("examples", []):
+        out.append({"role": "user", "content": user_message(said)})
+        out.append({"role": "assistant", "content": cleaned})
+    return out
+
+
 _THINK = re.compile(r"<(think|thinking|reasoning)>.*?</\1>", re.S | re.I)
 _FENCE = re.compile(r"^```[\w-]*\n(.*)\n```$", re.S)
 _TAGS = re.compile(r"^<(dictation|text|output)>\s*(.*?)\s*</\1>$", re.S | re.I)

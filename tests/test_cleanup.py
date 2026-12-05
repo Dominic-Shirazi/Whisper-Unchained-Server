@@ -1,6 +1,7 @@
 """Dictation cleanup: prompt assembly (contract 02-cleanup.md) and output tidying."""
 import json
 import os
+import re
 import sys
 
 import pytest
@@ -88,3 +89,37 @@ def test_tone_applies_only_when_rewording_is_allowed():
     keep = cleanup.build_system_prompt({"rewrite": "keep", "tone": "professional"})
     assert P["style"]["tone"]["professional"] not in keep
     assert P["style"]["tone"]["neutral"] in keep
+
+
+# Worked examples as chat turns (contract 02 section 2), 2026-12-05.
+
+def test_examples_are_chat_turns_wrapped_like_a_real_dictation():
+    msgs = cleanup.example_messages({})
+    assert len(msgs) == 2 * len(P["examples"]) and len(P["examples"]) >= 4
+    assert [m["role"] for m in msgs[:2]] == ["user", "assistant"]
+    said, cleaned = P["examples"][0]
+    assert msgs[0]["content"] == cleanup.user_message(said)
+    assert msgs[1]["content"] == cleaned
+
+
+def test_examples_only_with_the_style_they_were_written_in():
+    assert cleanup.example_messages({"tone": "friendly", "emoji": "on"})  # tone is ignored under keep
+    for style in ({"punctuation": "minimal"}, {"punctuation": "light"}, {"rewrite": "fix"},
+                  {"rewrite": "polish"}, {"shorten": "light"}, {"shorten": "strong"}):
+        assert cleanup.example_messages(style) == []
+
+
+def test_examples_follow_the_rules_they_demonstrate():
+    for said, cleaned in P["examples"]:
+        assert not re.search(r"\b(um|uh|er)\b", cleaned, re.I)
+        assert "<dictation>" not in cleaned
+    joined = " ".join(c for _, c in P["examples"])
+    assert "?" in joined            # a question stays a question
+    assert "$" in joined            # digits for money
+    assert "\n- " in joined         # spoken bullets
+
+
+def test_examples_are_not_in_the_system_prompt():
+    system = cleanup.build_system_prompt({})
+    for said, cleaned in P["examples"]:
+        assert said not in system and cleaned not in system

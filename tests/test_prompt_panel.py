@@ -305,7 +305,7 @@ def server(monkeypatch):
     import triggers as tr
     sent = []
 
-    def fake(system, user, fallback, temperature=0.2):
+    def fake(system, user, fallback, temperature=0.2, **kw):
         sent.append({"system": system, "user": user, "fallback": fallback})
         return "RESULT", True
     monkeypatch.setattr(wa, "_call_edit_llm", fake)
@@ -362,7 +362,7 @@ def test_server_typed_trigger_phrase_uses_the_saved_instruction(server):
 
 def test_server_gives_the_highlight_back_or_nothing_when_the_ai_fails(server, monkeypatch):
     wa, _sent, client = server
-    monkeypatch.setattr(wa, "_call_edit_llm", lambda s, u, fallback, temperature=0.2: (fallback, False))
+    monkeypatch.setattr(wa, "_call_edit_llm", lambda s, u, fallback, temperature=0.2, **kw: (fallback, False))
     r = client.post(URL, json={"instruction": "make it formal", "selection": "keep me"})
     assert r.json()["text"] == "keep me" and r.json()["edited"] is False
     r = client.post(URL, json={"instruction": "write a haiku"})
