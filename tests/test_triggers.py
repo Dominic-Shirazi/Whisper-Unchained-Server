@@ -125,13 +125,14 @@ def test_custom_phrase_jarvis():
 
 def test_rename_removes_old_phrase():
     rows = tr.rows({})
-    rows[0]["phrase"] = "Jarvis"                       # "prompt AI" -> "Jarvis"
+    assert rows[0]["phrase"] == "hey Whisper"          # the catchphrase shown first
+    rows[0]["phrase"] = "Jarvis"                       # "hey Whisper" -> "Jarvis"
     clean, err = tr.validate(rows)
     assert err is None
     cfg = {"trigger_phrases": clean}
     assert route(cfg, "notes. Jarvis shorten it")[0] == "edit"
-    assert route(cfg, "notes. prompt AI shorten it") == ("none",)
-    assert route(cfg, "hey Whisper shorten it")[0] == "edit"  # its own row, untouched
+    assert route(cfg, "notes. hey Whisper shorten it") == ("none",)
+    assert route(cfg, "prompt AI shorten it")[0] == "edit"  # its own row, untouched
 
 
 def test_end_phrases():
@@ -167,7 +168,7 @@ def test_rows():
     assert tr.rows({}) == tr.DEFAULT_PHRASES
     rows = tr.rows(LEGACY)
     rows[0]["phrase"] = "changed"
-    assert tr.DEFAULT_PHRASES[0]["phrase"] == "prompt AI"      # copies
+    assert tr.DEFAULT_PHRASES[0]["phrase"] == "hey Whisper"    # copies
     mine = [{"phrase": "Jarvis", "action": "edit"}]
     assert tr.rows({"trigger_phrases": mine}) == mine
 

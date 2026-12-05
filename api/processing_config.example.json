@@ -10,15 +10,15 @@
   "name_corrections": {},
   "trigger_phrases": [
     {
+      "phrase": "hey Whisper",
+      "action": "edit"
+    },
+    {
       "phrase": "prompt AI",
       "action": "edit"
     },
     {
       "phrase": "prompte I",
-      "action": "edit"
-    },
-    {
-      "phrase": "hey Whisper",
       "action": "edit"
     },
     {

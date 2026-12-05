@@ -368,7 +368,7 @@ EXAMPLE_WORK, EXAMPLE_ASK = "#6CB4FF", "#F0B44C"
 # (what you say, what that part is, part).
 TRIGGER_EXAMPLE_PARTS = (
     ("hey man, can you get me the report by friday", "message", "work"),
-    ("prompt AI", "phrase", "phrase"),
+    ("hey Whisper", "phrase", "phrase"),
     ("make it polite", "directions", "ask"),
 )
 TRIGGER_EXAMPLE_RESULT = "Hi! Could you please send me the report by Friday? Thank you."
@@ -554,7 +554,7 @@ SCHEMA = [
               "• The audio leaves this PC when this happens",
               default="false", view="adv_common"),
     ]),
-    # The LLM that runs spoken edit commands ("prompt AI, make this formal").
+    # The LLM that runs spoken edit commands ("Hey Whisper, make this formal").
     # Help text on these fields is rewritten live by _refresh_ai_help().
     # Custom panels (see _build_words_panel and _build_triggers_panel): both
     # saved to api/processing_config.json.
@@ -608,7 +608,7 @@ SCHEMA = [
               "• Adds about a second per dictation\n"
               "• Removes um/uh too (Words > \"Remove filler sounds\" "
               "is the no-AI version)\n"
-              "• Skipped after \"prompt AI\" (that goes to the editor)\n"
+              "• Skipped after \"Hey Whisper\" (that goes to the editor)\n"
               "• Editor unreachable: you get your dictation uncleaned",
               default="false"),
         Field("CLEANUP_PUNCTUATION", "Punctuation", "choice",
@@ -626,7 +626,7 @@ SCHEMA = [
         Field("CLEANUP_TONE", "Tone", "choice",
               "Used with Fix grammar or Polish.\n"
               "• Keep my words keeps your tone (changing it means rewording)\n"
-              "• Want it longer? Say \"prompt AI, make this longer\"",
+              "• Want it longer? Say \"Hey Whisper, make this longer\"",
               labelled_choices=[("My own tone", "neutral"), ("Professional", "professional"),
                                 ("Casual", "casual"), ("Friendly", "friendly")],
               default="neutral"),
@@ -774,7 +774,7 @@ SECTION_INTROS = {
     # No intro: the page opens on its first heading, which says it all.
     "Triggers": "",
     "AI Editing (LLM)": "Optional: an AI rewrites your dictation when you ask.\n"
-                        "• Say \"prompt AI\" plus an instruction, e.g. \"make this "
+                        "• Say \"Hey Whisper\" plus an instruction, e.g. \"make this "
                         "more formal\"\n"
                         "• Plain dictation never uses it",
     "Audio Corpus": "Optional, and off unless you turn it on.\n"

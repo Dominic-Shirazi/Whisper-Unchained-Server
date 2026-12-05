@@ -68,10 +68,12 @@ LETTER_NAMES = {
 WORD_GAP = r"[\W_]{0,3}"    # between words: "promptai", "prompt, AI", "prompt-AI"
 LETTER_GAP = r"[\W_]{0,2}"  # between acronym letters: "a.i", "A. Eye", "a eye"
 
+# "hey Whisper" first: the first edit phrase is the one Settings and the docs
+# show as the catchphrase. "prompt AI" (and its usual mishearing) still work.
 DEFAULT_PHRASES = [
+    {"phrase": "hey Whisper", "action": "edit"},
     {"phrase": "prompt AI", "action": "edit"},
     {"phrase": "prompte I", "action": "edit"},
-    {"phrase": "hey Whisper", "action": "edit"},
     {"phrase": "end prompt", "action": "end"},
 ]
 

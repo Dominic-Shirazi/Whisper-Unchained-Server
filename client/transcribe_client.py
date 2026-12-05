@@ -6,12 +6,12 @@ TRANSCRIBE_SOURCE in .env picks the path:
   local   this PC's own server (http://127.0.0.1:<port>/transcribe). Default.
   remote  another PC running Whisper Unchained Server: REMOTE_SERVER_URL is its
           base URL ending in /v1, REMOTE_API_KEY its key if it has one. That PC
-          applies its own vocabulary, name corrections, "prompt AI" commands and
+          applies its own vocabulary, name corrections, "Hey Whisper" commands and
           cleanup, exactly as for its own hotkey.
   cloud   an OpenAI-compatible transcription service (Groq, OpenAI, ...):
           CLOUD_BASE_URL, CLOUD_API_KEY, CLOUD_MODEL. The vocabulary on this PC
           is sent as hints; name corrections and filler removal run here.
-          "prompt AI" commands and cleanup aren't available in this mode yet.
+          "Hey Whisper" commands and cleanup aren't available in this mode yet.
 
 Older setups that only set WHISPER_API_URL (a laptop pointed at another PC's
 /transcribe) keep working: with no TRANSCRIBE_SOURCE, that URL is used as is.

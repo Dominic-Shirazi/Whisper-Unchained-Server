@@ -223,7 +223,7 @@ def test_the_card_uses_the_first_phrase_the_user_really_has(app):
     assert a._ask_line.cget("text") == sg.ASK_CARD_NO_PHRASE
     assert a._ask_example.cget("text") == ""
     a._reset_triggers(a._trig_changed)
-    assert a._ask_line.cget("text") == 'Say "prompt AI", then what you want.'
+    assert a._ask_line.cget("text") == 'Say "hey Whisper", then what you want.'
 
 
 def test_change_what_you_say_opens_the_phrase_editor_and_back(app):

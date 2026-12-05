@@ -74,7 +74,7 @@
 
 - **The first to put one server of your own behind both a Windows dictation app and an Android app**
   - Your PC's graphics card does the work for your phone and your laptop too, at home or anywhere over Tailscale.
-  - Pair the phone by scanning a QR code. Encrypted HTTPS locked to your PC arrives with Android app 1.3 (coming soon); an API key is created and required by default.
+  - Pair the phone by scanning a QR code. The connection is encrypted HTTPS locked to your PC (Android app 1.3 and newer); an API key is created and required by default.
   - Same word list, same styles, same AI editor on every device. Change it once.
   - The same server is open to your other apps (OpenAI-compatible `/v1/audio/transcriptions`).
   - No big PC? Any device can also use your own cloud key (Groq, OpenAI, ...).
@@ -126,7 +126,7 @@
 | | |
 | :--- | :--- |
 | **Windows PC** (the server, hotkey and tray app) | [Whisper Unchained Server installer (.exe)](https://github.com/Dominic-Shirazi/Whisper-Unchained-Server/releases) |
-| **Android phone** | [Whisper Unchained for Android (.apk)](https://github.com/Dominic-Shirazi/Whisper-Unchained-Android/releases/latest) · [source code](https://github.com/Dominic-Shirazi/Whisper-Unchained-Android) |
+| **Android phone** | [Whisper Unchained for Android (.apk)](https://github.com/Dominic-Shirazi/Whisper-Unchained-Android/releases) · [source code](https://github.com/Dominic-Shirazi/Whisper-Unchained-Android) |
 
 Both are early preview builds and aren't code-signed yet: if Windows shows "Windows protected your PC", click **More info**, then **Run anyway**; Android asks you to allow installing from your browser. Not available (yet) for Mac or iPhone. The server and an early hotkey listener also run on Linux ([what works where](docs/PLATFORM_DIFFERENCES.md)).
 
@@ -257,8 +257,8 @@ If a firewall is on (`ufw status`), allow the port from your network and Tailsca
 
 ## How to Transcribe
 
-- **Action**: press the hotkey to start recording and press it again to stop. The default is the backtick (`` ` ``, the key under Esc that nobody uses); pick another key, or hold-to-talk, in Settings > Hotkey.
-- **Result**: the audio is transcribed and the text is pasted wherever your cursor is. With the backtick, the two `` ` `` it typed are deleted first.
+- **Action**: press the hotkey to start recording and press it again to stop. The default is F9; pick another key, or hold-to-talk, in Settings > Hotkey.
+- **Result**: the audio is transcribed and the text is pasted wherever your cursor is. If you pick a key that types a character, such as the backtick, what it typed is deleted first.
 
 ---
 
