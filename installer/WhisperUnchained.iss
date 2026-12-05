@@ -1,4 +1,4 @@
-; Whisper Unchained Server: the Windows .exe installer (Inno Setup 6).
+; Whisper Unchained: the Windows .exe installer (Inno Setup 6).
 ; Build it with installer\build_exe.ps1, which stages the files and runs ISCC.
 ;
 ; What the .exe does: copies the app into the user's own folder (no admin
@@ -20,9 +20,9 @@
 [Setup]
 ; Never change AppId: Windows uses it to recognise upgrades of the same app.
 AppId={{8C1F5B2E-4D7A-4E7B-9C2A-6B0F3E1D9A57}
-AppName=Whisper Unchained Server
+AppName=Whisper Unchained
 AppVersion={#AppVersion}
-AppVerName=Whisper Unchained Server {#AppVersion}
+AppVerName=Whisper Unchained {#AppVersion}
 AppPublisher=Whisper Unchained (open source)
 AppPublisherURL=https://github.com/Dominic-Shirazi/Whisper-Unchained-Server
 AppSupportURL=https://github.com/Dominic-Shirazi/Whisper-Unchained-Server/issues
@@ -36,9 +36,9 @@ MinVersion=10.0
 LicenseFile={#StageDir}\LICENSE
 SetupIconFile={#StageDir}\client\assets\app_icon.ico
 UninstallDisplayIcon={app}\client\assets\app_icon.ico
-UninstallDisplayName=Whisper Unchained Server
+UninstallDisplayName=Whisper Unchained
 OutputDir=dist
-OutputBaseFilename=WhisperUnchainedServer-Setup-{#AppVersion}
+OutputBaseFilename=WhisperUnchained-Windows-Setup-{#AppVersion}
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
@@ -54,6 +54,10 @@ RedirectionGuard=no
 [Files]
 Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
+[InstallDelete]
+; The shortcut's name until 0.9.23. An update would otherwise leave both.
+Type: files; Name: "{group}\Uninstall Whisper Unchained Server.lnk"
+
 [Icons]
 Name: "{group}\Whisper Unchained"; Filename: "{app}\.venv\Scripts\pythonw.exe"; \
   Parameters: """{app}\client\listener_watchdog.py"""; WorkingDir: "{app}"; \
@@ -67,10 +71,10 @@ Name: "{group}\Repair or change setup"; Filename: "{app}\Setup.bat"; WorkingDir:
 ; App Control blocks the unsigned unins000.exe (see that file). Before Finish
 ; setup has made the .venv, unins000.exe is all there is; bootstrap.ps1 then
 ; re-points this shortcut (uninstall_app.py --register).
-Name: "{group}\Uninstall Whisper Unchained Server"; Filename: "{app}\.venv\Scripts\pythonw.exe"; \
+Name: "{group}\Uninstall Whisper Unchained"; Filename: "{app}\.venv\Scripts\pythonw.exe"; \
   Parameters: """{app}\installer\uninstall_app.py"""; WorkingDir: "{localappdata}"; \
   IconFilename: "{app}\client\assets\app_icon.ico"; Check: VenvReady
-Name: "{group}\Uninstall Whisper Unchained Server"; Filename: "{uninstallexe}"; Check: not VenvReady
+Name: "{group}\Uninstall Whisper Unchained"; Filename: "{uninstallexe}"; Check: not VenvReady
 
 [Run]
 Filename: "{app}\Setup.bat"; WorkingDir: "{app}"; \

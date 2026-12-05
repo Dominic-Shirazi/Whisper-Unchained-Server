@@ -4,7 +4,7 @@ Used by the hotkey listener and the right-click "Transcribe to Clipboard".
 TRANSCRIBE_SOURCE in .env picks the path:
 
   local   this PC's own server (http://127.0.0.1:<port>/transcribe). Default.
-  remote  another PC running Whisper Unchained Server: REMOTE_SERVER_URL is its
+  remote  another PC running Whisper Unchained: REMOTE_SERVER_URL is its
           base URL ending in /v1, REMOTE_API_KEY its key if it has one. That PC
           applies its own vocabulary, name corrections, "Hey Whisper" commands and
           cleanup, exactly as for its own hotkey.
@@ -383,7 +383,7 @@ def edit_selection_result(path, env, selection, timeout=90, post=requests.post):
 
 def can_edit(env):
     """True when highlighted text can be rewritten at all: the AI editor is
-    part of Whisper Unchained Server (this PC or another PC). A cloud
+    part of Whisper Unchained on a PC (this PC or another PC). A cloud
     transcription service has none (see _editor_endpoint)."""
     return source(env) != "cloud"
 
@@ -397,7 +397,7 @@ def _editor_endpoint(env, path, http, default):
     AI editor addresses. A cloud transcription service has no editor."""
     src = source(env)
     if src == "cloud":
-        raise TranscribeError("The AI editor needs Whisper Unchained Server "
+        raise TranscribeError("The AI editor needs a PC running Whisper Unchained "
                               "(this PC or another PC), not a cloud service.")
     if src == "local":
         kw = {"verify": local_api.requests_verify(env)} if local_api.uses_https(env) else {}

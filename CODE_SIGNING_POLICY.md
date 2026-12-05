@@ -1,6 +1,6 @@
 # Code signing policy
 
-Windows installers for Whisper Unchained Server are built by GitHub Actions from
+Windows installers for Whisper Unchained are built by GitHub Actions from
 this public repository ([build workflow](.github/workflows/build-installer.yml))
 and, once approved, signed through [SignPath.io](https://signpath.io) with a
 certificate issued by the [SignPath Foundation](https://signpath.org).

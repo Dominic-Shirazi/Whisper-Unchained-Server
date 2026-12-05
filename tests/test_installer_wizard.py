@@ -879,14 +879,13 @@ def test_the_other_quick_steps_fit_too(wiz_no_tailscale):
 
 # --- wording: no step of setup talks like a developer --------------------------------
 
-# Words an everyday person should not have to read. "Whisper Unchained Server"
-# is the product's name and stays.
+# Words an everyday person should not have to read.
 STEP_JARGON = ("API", "server", "model", "engine", "endpoint", "port", "token", "LLM", "VAD",
                "GPU", "VRAM", "CUDA", "Vulkan", ".env", "config", "static IP", "—")
 
 
 def _plain(text):
-    return text.replace("Whisper Unchained Server", "").replace("support", "")
+    return text.replace("support", "")
 
 
 def test_no_step_of_setup_talks_like_a_developer(wiz_no_tailscale, wiz_nvidia):

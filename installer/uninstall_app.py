@@ -1,4 +1,4 @@
-"""Whisper Unchained Server uninstaller, run by the app's own Python.
+"""Whisper Unchained uninstaller, run by the app's own Python.
 
 Why not Inno Setup's unins000.exe: Windows 11 Smart App Control blocks
 programs Microsoft's cloud has never seen, unless they're code-signed. The
@@ -50,16 +50,18 @@ except ImportError:  # not Windows: only the pure functions are usable (tests)
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP_DIR = os.path.dirname(HERE)
 
-APP_NAME = "Whisper Unchained Server"
+APP_NAME = "Whisper Unchained"
 # installer\WhisperUnchained.iss AppId. Never changes.
 APP_GUID = "{8C1F5B2E-4D7A-4E7B-9C2A-6B0F3E1D9A57}"
 UNINSTALL_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall" + "\\" + APP_GUID + "_is1"
 MANIFEST = os.path.join("installer", "installed_files.txt")
 SERVICE_NAMES = ("WhisperUnchained", "FasterWhisperAPI")
-FIREWALL_RULE = "Whisper Unchained Server"
+FIREWALL_RULE = "Whisper Unchained Server"     # the rule's name on PCs that have it: never renamed
 TASK_NAMES = ("Restart Whisper Unchained", "Restart FasterWhisperAPI")
 STARTUP_LINKS = ("Whisper Unchained.lnk", "FasterWhisperListener.lnk")
-UNINSTALL_LINK = "Uninstall Whisper Unchained Server.lnk"
+UNINSTALL_LINK = "Uninstall Whisper Unchained.lnk"
+# Its name until 0.9.23; an install from then may still have it.
+OLD_UNINSTALL_LINKS = ("Uninstall Whisper Unchained Server.lnk",)
 DEFAULT_GROUP = "Whisper Unchained"
 CLASSES = r"Software\Classes"
 MEDIA_EXTS = (".wav", ".mp3", ".m4a", ".ogg", ".opus", ".flac", ".webm", ".aac", ".wma",
@@ -256,12 +258,14 @@ def register(app_dir=APP_DIR, key_path=UNINSTALL_KEY, hive=None, programs_dir=No
         group = _read_value(k, "Inno Setup: Icon Group") or DEFAULT_GROUP
         winreg.SetValueEx(k, "UninstallString", 0, winreg.REG_SZ, cmd)
         winreg.SetValueEx(k, "QuietUninstallString", 0, winreg.REG_SZ, cmd + " --quiet")
-    link = os.path.join(programs_dir or shell_folder(CSIDL_PROGRAMS), group, UNINSTALL_LINK)
-    if os.path.exists(link):
-        try:
-            (relink or _relink_uninstall)(link, app_dir)
-        except Exception:
-            pass  # the Installed-apps entry is what matters
+    folder = os.path.join(programs_dir or shell_folder(CSIDL_PROGRAMS), group)
+    for name in (UNINSTALL_LINK,) + OLD_UNINSTALL_LINKS:
+        link = os.path.join(folder, name)
+        if os.path.exists(link):
+            try:
+                (relink or _relink_uninstall)(link, app_dir)
+            except Exception:
+                pass  # the Installed-apps entry is what matters
     return True
 
 

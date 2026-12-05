@@ -1,4 +1,4 @@
-# Builds the Windows installer: installer\dist\WhisperUnchainedServer-Setup-<version>.exe
+# Builds the Windows installer: installer\dist\WhisperUnchained-Windows-Setup-<version>.exe
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File installer\build_exe.ps1 -Version 1.0.0
 #
@@ -117,7 +117,7 @@ $list = @($list + $Manifest | Sort-Object -Unique)
 # 5. Compile
 & $iscc "/DAppVersion=$Version" "/DStageDir=$Stage" (Join-Path $PSScriptRoot "WhisperUnchained.iss")
 if ($LASTEXITCODE -ne 0) { throw "ISCC failed (exit $LASTEXITCODE)" }
-$exe = Join-Path $PSScriptRoot "dist\WhisperUnchainedServer-Setup-$Version.exe"
+$exe = Join-Path $PSScriptRoot "dist\WhisperUnchained-Windows-Setup-$Version.exe"
 Write-Host ""
 Write-Host "Built: $exe" -ForegroundColor Green
 Write-Host ("SHA-256: " + (Sha256 $exe))

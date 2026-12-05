@@ -1,4 +1,4 @@
-# This file is called by Uvicorn (or LAUNCHER.bat / Start-WhisperAPI.ps1) to host Whisper Unchained Server.
+# This file is called by Uvicorn (or LAUNCHER.bat / Start-WhisperAPI.ps1) to host the Whisper Unchained server.
 # It receives audio uploads at /transcribe, runs transcription using Faster-Whisper on CUDA/CPU,
 # handles voice commands ('prompt AI' editing and custom triggers via the edit model), logs transcripts,
 # and coordinates audio archiving and background noise reduction.
@@ -310,7 +310,7 @@ if __name__ == "__main__" and _port_already_serving():
     )
     raise SystemExit(1)
 
-app = FastAPI(title="Whisper Unchained Server")
+app = FastAPI(title="Whisper Unchained")
 
 
 class OpenAIError(Exception):

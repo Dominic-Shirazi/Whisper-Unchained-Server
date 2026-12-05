@@ -17,7 +17,7 @@ if "%LISTEN_DELAY_SECONDS%"=="" set LISTEN_DELAY_SECONDS=10
 
 echo Starting API...
 if /I "%API_VISIBLE%"=="true" (
-    start "Whisper Unchained Server" "%PYTHON%" "%BASE_DIR%\api\whisper_api.py"
+    start "Whisper Unchained" "%PYTHON%" "%BASE_DIR%\api\whisper_api.py"
 ) else (
     echo Background service requested. Ensuring the Whisper Unchained service is running...
     net start WhisperUnchained 2>nul || net start FasterWhisperAPI 2>nul

@@ -426,7 +426,7 @@ def setup_tray():
         pystray.Menu.SEPARATOR,
         pystray.MenuItem('Quit Whisper Unchained', on_quit)
     )
-    icon = pystray.Icon("faster_whisper_listener", icon_image, "Whisper Unchained Server", menu)
+    icon = pystray.Icon("faster_whisper_listener", icon_image, "Whisper Unchained", menu)
     
     # Start the subprocess loop in a background daemon thread
     t = threading.Thread(target=run_subprocess, daemon=True)

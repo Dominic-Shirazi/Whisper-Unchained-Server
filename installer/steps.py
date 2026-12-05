@@ -174,7 +174,7 @@ def system_facts(adapters=None):
     """Lines describing this PC for the install log. Nothing personal: no user
     name, no paths under the user's folder, no settings values."""
     import platform
-    facts = ["Whisper Unchained Server %s" % app_version(),
+    facts = ["Whisper Unchained %s" % app_version(),
              "Windows: %s" % platform.platform(),
              "Processor: %s (%s logical)" % (platform.processor() or "unknown", os.cpu_count()),
              "Python: %s" % platform.python_version()]

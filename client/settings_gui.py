@@ -518,7 +518,7 @@ SCHEMA = [
               "Copied from the other PC's Settings > Devices & Apps. "
               "It fills in everything this PC needs.", group="src_remote"),
         Field("REMOTE_SERVER_URL", "Server address", "otext",
-              "The other PC's Whisper Unchained Server, ending in /v1.\n"
+              "The other PC's address, ending in /v1.\n"
               "• Copy it from that PC's Settings > Devices & Apps\n"
               "• e.g. https://100.x.y.z:5001/v1 (its Tailscale address)\n"
               "• That PC applies its own vocabulary, skills and cleanup",
@@ -4957,9 +4957,9 @@ class SettingsApp:
         links = [
             ("Google Play", PLAY_STORE_URL, "coming soon"),
             ("Android APK (GitHub releases)", APP_RELEASES_URL,
-             "includes the extras the Play version leaves out"),
+             ""),
             ("App source code", APP_REPO_URL, ""),
-            ("Whisper Unchained Server source code", SERVER_REPO_URL, ""),
+            ("Source code for the PC side (Windows and Linux)", SERVER_REPO_URL, ""),
         ]
         for label, url, note in links:
             line = tk.Frame(parent, bg=BG)

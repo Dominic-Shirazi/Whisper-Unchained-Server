@@ -157,6 +157,20 @@ def _value(key, name):
         return winreg.QueryValueEx(k, name)[0]
 
 
+def test_register_also_repoints_the_shortcut_under_its_old_name(tmp_path, test_key):
+    app = make_install(tmp_path)
+    key = _entry(test_key, app + "\\")
+    programs = tmp_path / "Start Menu"
+    (programs / "Whisper Unchained").mkdir(parents=True)
+    assert ua.UNINSTALL_LINK == "Uninstall Whisper Unchained.lnk"
+    old = programs / "Whisper Unchained" / "Uninstall Whisper Unchained Server.lnk"
+    old.write_text("lnk")
+    relinked = []
+    assert ua.register(app, key, programs_dir=str(programs),
+                       relink=lambda l, a: relinked.append(l))
+    assert relinked == [str(old)]
+
+
 def test_register_points_uninstall_at_python(tmp_path, test_key):
     app = make_install(tmp_path)
     key = _entry(test_key, app + "\\")

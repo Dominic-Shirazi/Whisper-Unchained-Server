@@ -92,7 +92,7 @@ def plan(env=None, plain_port=None, https_port=None):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description="Whisper Unchained Server")
+    p = argparse.ArgumentParser(description="The Whisper Unchained server")
     p.add_argument("--host", default="0.0.0.0")
     p.add_argument("--port", type=int, default=None, help="plain HTTP port (WHISPER_API_PORT)")
     p.add_argument("--https-port", type=int, default=None, help="HTTPS port (WHISPER_HTTPS_PORT)")

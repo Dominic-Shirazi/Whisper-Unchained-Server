@@ -1,4 +1,4 @@
-"""Whisper Unchained Server setup wizard (step 2 of 2; Setup.bat runs step 1).
+"""Whisper Unchained setup wizard (step 2 of 2; Setup.bat runs step 1).
 
 Built on the Settings window (client/settings_gui.py), so the "walk me
 through it" pages ARE the Settings pages and both write the same .env.
@@ -297,7 +297,7 @@ class WizardApp(sg.SettingsApp):
         self._choice_card(f, self.src, "local", "On this PC",
                           "Private and free. Nothing you say leaves this PC.", style="line")
         self._choice_card(f, self.src, "remote", "On another PC of mine",
-                          "Use a PC that already runs Whisper Unchained Server.",
+                          "Use a PC that already runs Whisper Unchained.",
                           style="line")
         self._choice_card(f, self.src, "cloud", "A cloud service",
                           "An online service does it for a small fee. The audio "

@@ -42,7 +42,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         id: upload
         with:
-          name: WhisperUnchainedServer-Setup-${{ env.VERSION }}
+          name: WhisperUnchained-Windows-Setup-${{ env.VERSION }}
           path: installer/dist/*.exe
           if-no-files-found: error
 

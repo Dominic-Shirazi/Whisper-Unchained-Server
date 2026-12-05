@@ -21,7 +21,7 @@ $BaseDir = Split-Path -Parent $scriptDir
 $PythonPath = Join-Path $BaseDir ".venv\Scripts\python.exe"
 $EnvFile = Join-Path $BaseDir ".env"
 
-Write-Host "--- Whisper Unchained Server: service installer ---"
+Write-Host "--- Whisper Unchained: service installer ---"
 
 # 1. Settings from .env
 $RestartInterval = 4

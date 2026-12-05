@@ -125,7 +125,7 @@
 
 | | |
 | :--- | :--- |
-| **Windows PC** (the server, hotkey and tray app) | [Whisper Unchained Server installer (.exe)](https://github.com/Dominic-Shirazi/Whisper-Unchained-Server/releases) |
+| **Windows PC** (the server, hotkey and tray app) | [Whisper Unchained for Windows installer (.exe)](https://github.com/Dominic-Shirazi/Whisper-Unchained-Server/releases) |
 | **Android phone** | [Whisper Unchained for Android (.apk)](https://github.com/Dominic-Shirazi/Whisper-Unchained-Android/releases) · [source code](https://github.com/Dominic-Shirazi/Whisper-Unchained-Android) |
 
 Both are early preview builds and aren't code-signed yet: if Windows shows "Windows protected your PC", click **More info**, then **Run anyway**; Android asks you to allow installing from your browser. Not available (yet) for Mac or iPhone. The server and an early hotkey listener also run on Linux ([what works where](docs/PLATFORM_DIFFERENCES.md)).
@@ -137,7 +137,7 @@ Pick one in the installer, change it any time in Settings:
 | | Where Whisper runs | Good for |
 | :--- | :--- | :--- |
 | **On this PC** | Your own graphics card (or processor). Nothing leaves your PC. | Privacy, no costs. The installer picks the best model for your card. |
-| **On another PC of yours** | A PC in your home already running Whisper Unchained Server. | Laptops and small PCs: the big PC does the work. |
+| **On another PC of yours** | A PC in your home already running Whisper Unchained. | Laptops and small PCs: the big PC does the work. |
 | **A cloud service** | Groq, OpenAI or any OpenAI-compatible service, with **your own** API key. | No graphics card at all. (The audio does leave your PC in this mode.) |
 
 ## How it started
@@ -171,7 +171,7 @@ Not spoken phrases, but always on: corrections and shortcuts (say "my email addr
 
 ### Easy way (Windows)
 
-1. Download the **Whisper Unchained Server setup (.exe)** from [Releases](https://github.com/Dominic-Shirazi/Whisper-Unchained-Server/releases) and run it. It installs into your own user folder (no admin needed for this part) and adds Start-menu entries.
+1. Download the **Whisper Unchained for Windows setup (.exe)** from [Releases](https://github.com/Dominic-Shirazi/Whisper-Unchained-Server/releases) and run it. It installs into your own user folder (no admin needed for this part) and adds Start-menu entries.
 2. Leave **Finish setup now** ticked. You don't need Python or CUDA installed first:
    - it downloads [uv](https://github.com/astral-sh/uv) (pinned, checksum-verified) and uses it to install a private copy of Python inside the app folder;
    - installs the packages at the exact versions in `constraints.txt`;
