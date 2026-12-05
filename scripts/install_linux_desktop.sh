@@ -5,7 +5,7 @@
 #   scripts/install_linux_desktop.sh
 #
 # The audio goes to this machine's own server (scripts/install_linux.sh) unless
-# you point it at another PC running Whisper Unchained Server:
+# you point it at another PC running Whisper Unchained:
 #
 #   scripts/install_linux_desktop.sh --remote https://192.168.1.20:5001/v1 \
 #                                    --pin <the server's certificate SHA-256>
