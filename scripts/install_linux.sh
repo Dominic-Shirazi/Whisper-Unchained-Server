@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Whisper Unchained Server on Linux (headless): venv, CUDA check, .env, systemd.
+# Whisper Unchained on Linux, headless: venv, CUDA check, .env, systemd.
 #
 #   sudo scripts/install_linux.sh            system service, runs as its own
 #                                            user (whisper-unchained)
