@@ -103,8 +103,35 @@ def test_bad_requests_are_refused(server, body, status, code):
     assert r.status_code == status and r.json()["error"]["code"] == code and sent == []
 
 
+@pytest.mark.parametrize("address, here", [
+    ("http://127.0.0.1:11434/api/generate", True),
+    ("http://localhost:8081/v1/chat/completions", True),
+    ("http://100.64.0.9:8081/v1/chat/completions", False),
+    ("https://api.example.com/v1/chat/completions", False),
+])
+def test_paused_still_fixes_text_when_the_ai_is_on_another_machine(server, monkeypatch, address, here):
+    wa, sent, _logged, client = server
+    monkeypatch.setattr(wa, "EDIT_ENDPOINT", address)
+    monkeypatch.setitem(wa.PAUSE, "paused", True)
+    r = client.post(URL, json={"text": "um hello there", "cleanup": "on"})
+    typed = client.post("/dictate/v1/edit_text", json={"instruction": "make it formal"})
+    if here:
+        assert r.status_code == typed.status_code == 503 and sent == []
+    else:
+        assert r.json()["text"] == typed.json()["text"] == "RESULT" and len(sent) == 2
+
+
+def test_this_pcs_own_network_address_counts_as_this_pc(server, monkeypatch):
+    wa, _sent, _logged, _client = server
+    monkeypatch.setattr(wa, "EDIT_ENDPOINT", "http://192.168.1.20:8081/v1/chat/completions")
+    monkeypatch.setattr(wa.socket, "getaddrinfo",
+                        lambda *a, **k: [(2, 1, 6, "", ("192.168.1.20", 0))])
+    assert wa._editor_on_this_pc()
+
+
 def test_paused_and_key_rules_are_the_same_as_everything_else(server, monkeypatch):
     wa, _sent, _logged, client = server
+    monkeypatch.setattr(wa, "EDIT_ENDPOINT", "http://127.0.0.1:11434/api/generate")
     monkeypatch.setitem(wa.PAUSE, "paused", True)
     r = client.post(URL, json={"text": "hello"})
     assert r.status_code == 503 and r.json()["error"]["code"] == "server_paused"

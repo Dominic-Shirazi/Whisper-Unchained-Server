@@ -33,8 +33,10 @@ import hmac
 import os
 import threading
 import shutil
+import socket
 import subprocess
 import uuid
+from urllib.parse import urlparse
 import uvicorn
 from dotenv import load_dotenv
 import re
@@ -95,6 +97,10 @@ EDIT_LLM_API_KEY = secrets_store.reveal(os.getenv("EDIT_LLM_API_KEY", ""), "EDIT
 # true sends chat_template_kwargs.enable_thinking=false so it answers directly.
 EDIT_LLM_NO_THINK = os.getenv("EDIT_LLM_NO_THINK", "true").strip().lower() in ("1", "true", "yes", "on")
 EDIT_LLM_TIMEOUT = float(os.getenv("EDIT_LLM_TIMEOUT_SECONDS", "60"))
+# How long to wait for the AI's machine to pick up at all. A machine that is off
+# never answers, and without its own short limit every dictation would sit out
+# the full timeout above before the plain text was handed over.
+EDIT_CONNECT_TIMEOUT = 2.5
 # EDIT_BACKEND (Settings > AI Editing) picks explicitly, so the OpenAI-compatible
 # URL can stay filled in while Ollama is in use. Older .env files without it:
 # a set EDIT_LLM_BASE_URL means OpenAI-compatible, as before.
@@ -1032,7 +1038,8 @@ def _call_edit_llm(system_prompt: str, user_prompt: str, fallback: str,
             if EDIT_LLM_NO_THINK:
                 payload["chat_template_kwargs"] = {"enable_thinking": False}
             headers = {"Authorization": f"Bearer {EDIT_LLM_API_KEY}"} if EDIT_LLM_API_KEY else {}
-            response = requests.post(EDIT_ENDPOINT, json=payload, headers=headers, timeout=EDIT_LLM_TIMEOUT)
+            response = requests.post(EDIT_ENDPOINT, json=payload, headers=headers,
+                                     timeout=(EDIT_CONNECT_TIMEOUT, EDIT_LLM_TIMEOUT))
             response.raise_for_status()
             msg = response.json()["choices"][0]["message"]
             # strip_think is a safety net in case thinking leaks into content.
@@ -1048,7 +1055,7 @@ def _call_edit_llm(system_prompt: str, user_prompt: str, fallback: str,
                     "options": {"temperature": temperature},
                     "keep_alive": OLLAMA_EDIT_KEEP_ALIVE,
                 },
-                timeout=60,
+                timeout=(EDIT_CONNECT_TIMEOUT, 60),
             )
             response.raise_for_status()
             out = strip_think((response.json().get("message") or {}).get("content") or "").strip()
@@ -1068,7 +1075,7 @@ def _call_edit_llm(system_prompt: str, user_prompt: str, fallback: str,
                     # edit fired hours after the last one is still warm.
                     "keep_alive": OLLAMA_EDIT_KEEP_ALIVE,
                 },
-                timeout=60,
+                timeout=(EDIT_CONNECT_TIMEOUT, 60),
             )
             response.raise_for_status()
             out = (response.json().get("response") or "").strip()
@@ -1331,7 +1338,8 @@ def _run_pipeline_serialized(*args, **kwargs) -> dict:
 
 # --- Soft pause (contract 01 §9) ---------------------------------------------------
 # Frees the GPU without stopping the service (which needs an admin prompt): the
-# model moves to normal RAM and comes back in about a second. While paused,
+# model is dropped completely (no copy is parked in normal RAM, which a game may
+# need too) and is read from disk again on resume. While paused,
 # dictation is REFUSED rather than silently reloading, so a phone dictation in
 # the middle of a game can't grab the VRAM back. reason: "user" (tray menu) or
 # "game" (the tray's gaming detection, which also resumes it afterwards).
@@ -1365,11 +1373,11 @@ def pause_model(reason: str = "user") -> None:
                 if _whisper_cpp():
                     model.unload()
                 else:
-                    model.model.unload_model(to_cpu=True)
+                    model.model.unload_model(to_cpu=False)
             except Exception as e:
                 print(f"[API] Could not unload the model: {e}")
         PAUSE.update(paused=True, reason=reason, since=time.time())
-    print(f"[API] Paused ({reason}): " + ("model moved off the GPU." if on_gpu
+    print(f"[API] Paused ({reason}): " + ("model unloaded." if on_gpu
           else "model kept in memory (running on the processor, no GPU memory to free)."))
 
 
@@ -1383,6 +1391,22 @@ def resume_model() -> None:
         PAUSE.update(paused=False, reason=None, since=None)
     print("[API] Resumed" + (": model back on the GPU." if DEVICE in ("cuda", "vulkan")
                              else "."))
+
+
+def _editor_on_this_pc() -> bool:
+    """True when the AI that fixes text runs on this PC, so using it would take
+    back the graphics memory a pause just freed. An AI on another machine (or a
+    cloud service) costs this PC nothing and keeps working while paused."""
+    host = (urlparse(EDIT_ENDPOINT).hostname or "").lower()
+    if not host or host == "localhost" or host.startswith("127.") or host in ("::1", "0.0.0.0"):
+        return True
+    try:
+        name = socket.gethostname()
+        if host.split(".")[0] == name.lower():
+            return True
+        return host in {info[4][0] for info in socket.getaddrinfo(name, None)}
+    except OSError:
+        return False
 
 
 def _paused_message() -> str:
@@ -1707,7 +1731,7 @@ async def v1_edit_text(body: TypedInstruction):
     if len(selection) > SELECTION_MAX_CHARS:
         raise OpenAIError(413, "selection_too_long",
                           "The highlighted text is over %d characters." % SELECTION_MAX_CHARS)
-    if PAUSE["paused"]:
+    if PAUSE["paused"] and _editor_on_this_pc():
         raise OpenAIError(503, "server_paused", _paused_message(),
                           err_type="server_error", headers={"Retry-After": "60"})
     _reload_config_if_changed()
@@ -1751,7 +1775,7 @@ async def v1_process_text(body: DictatedText):
                                    ("shorten", body.cleanup_shorten),
                                    ("tone", body.cleanup_tone),
                                    ("emoji", body.cleanup_emoji)) if v}
-    if PAUSE["paused"]:
+    if PAUSE["paused"] and _editor_on_this_pc():
         raise OpenAIError(503, "server_paused", _paused_message(),
                           err_type="server_error", headers={"Retry-After": "60"})
     _reload_config_if_changed()

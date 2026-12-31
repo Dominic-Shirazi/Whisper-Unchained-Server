@@ -384,6 +384,7 @@ def test_server_refuses_an_empty_or_oversized_typed_instruction(server):
 
 def test_server_typed_instruction_waits_while_paused_and_needs_the_key(server, monkeypatch):
     wa, sent, client = server
+    monkeypatch.setattr(wa, "EDIT_ENDPOINT", "http://127.0.0.1:11434/api/generate")
     monkeypatch.setitem(wa.PAUSE, "paused", True)
     assert client.post(URL, json={"instruction": "x"}).status_code == 503
     monkeypatch.setitem(wa.PAUSE, "paused", False)

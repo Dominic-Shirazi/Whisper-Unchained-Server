@@ -567,10 +567,10 @@ def ct2(monkeypatch):
     wa.PAUSE.update(paused=False, reason=None, since=None)
 
 
-def test_pause_moves_model_off_gpu_and_refuses_dictation(ct2):
+def test_pause_drops_the_model_completely_and_refuses_dictation(ct2):
     r = client.post("/v1/pause", json={"reason": "game"})
     assert r.json() == {"status": "paused", "paused_reason": "game"}
-    assert ct2.calls == [("unload", True)]
+    assert ct2.calls == [("unload", False)]    # dropped, not parked in normal RAM
     h = client.get("/health").json()
     assert h["status"] == "paused" and h["paused_reason"] == "game"
     r = _post()
@@ -997,3 +997,18 @@ def test_ollama_edit_uses_chat_only_when_there_are_examples(monkeypatch):
     assert body["options"]["temperature"] == 0.0
     assert wa._call_edit_llm("SYS", "REAL", "fb") == ("from generate", True)
     assert calls[-1][0] == "http://o/api/generate" and calls[-1][1]["prompt"] == "REAL"
+
+
+@pytest.mark.parametrize("openai", [True, False])
+def test_an_ai_machine_that_is_off_is_given_up_on_quickly(monkeypatch, openai):
+    """Its own short limit to connect; the long one is only for writing the answer."""
+    seen = []
+
+    def off(url, timeout=None, **_):
+        seen.append(timeout)
+        raise wa.requests.exceptions.ConnectTimeout("nobody home")
+    monkeypatch.setattr(wa, "USE_OPENAI_EDIT", openai)
+    monkeypatch.setattr(wa.requests, "post", off)
+    assert wa._call_edit_llm("s", "u", fallback="my words") == ("my words", False)
+    connect, answer = seen[0]
+    assert connect <= 3 and answer >= 30

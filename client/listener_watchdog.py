@@ -280,7 +280,7 @@ def _free_gpu(icon, reason):
     env = _env()
     try:
         game_mode.pause(env, reason)
-        msg = "Dictation paused: the speech model is off the GPU."
+        msg = "Dictation paused: the speech model is unloaded."
     except Exception as e:
         msg = "Couldn't reach the server to pause it (%s)." % e
     try:
